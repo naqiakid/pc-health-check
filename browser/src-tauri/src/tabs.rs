@@ -660,6 +660,27 @@ pub fn set_content_visible(app: AppHandle, tabs: tauri::State<TabManager>, visib
 /// Periodically suspends background tabs (destroys their webview, freeing its
 /// process memory) once they've been inactive past the configured timeout.
 /// The active tab and pinned tabs are never suspended.
+/// Evaluates to `true` if any <video>/<audio> element on the page is actively
+/// playing. Run via `eval_with_callback` (Rust asking the page a yes/no question),
+/// not the page calling back into Rust -- doesn't need or use IPC capability.
+const MEDIA_PLAYING_CHECK_JS: &str = r#"(function(){
+  try {
+    var els = document.querySelectorAll('video,audio');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.paused && !el.ended && el.currentTime > 0) return true;
+    }
+    return false;
+  } catch (e) {
+    return false;
+  }
+})()"#;
+
+/// Periodically suspends background tabs (destroys their webview, freeing its
+/// process memory) once they've been inactive past the configured timeout.
+/// The active tab and pinned tabs are never suspended, and a background tab
+/// actively playing audio/video is treated as active and skipped too, so
+/// background music/video doesn't get killed mid-playback.
 pub fn spawn_suspend_sweep(app: AppHandle) {
     thread::spawn(move || loop {
         thread::sleep(SWEEP_INTERVAL);
@@ -673,7 +694,7 @@ pub fn spawn_suspend_sweep(app: AppHandle) {
         let tabs = app.state::<TabManager>();
         let active_id = tabs.active_id.lock().unwrap().clone();
 
-        let to_suspend: Vec<String> = {
+        let candidates: Vec<(String, String)> = {
             let items = tabs.tabs.lock().unwrap();
             items
                 .iter()
@@ -683,29 +704,59 @@ pub fn spawn_suspend_sweep(app: AppHandle) {
                         && active_id.as_deref() != Some(t.id.as_str())
                         && t.last_active.elapsed() >= threshold
                 })
-                .map(|t| t.id.clone())
+                .filter_map(|t| t.webview_label.clone().map(|label| (t.id.clone(), label)))
                 .collect()
         };
 
-        if to_suspend.is_empty() {
-            continue;
-        }
-
-        for id in &to_suspend {
-            let label = {
-                let mut items = tabs.tabs.lock().unwrap();
-                items
-                    .iter_mut()
-                    .find(|t| &t.id == id)
-                    .and_then(|t| t.webview_label.take())
+        for (id, label) in candidates {
+            let Some(wv) = app.get_webview(&label) else {
+                continue;
             };
-            if let Some(label) = label {
-                if let Some(wv) = app.get_webview(&label) {
+            let app_cb = app.clone();
+            let id_cb = id.clone();
+            let label_cb = label.clone();
+            let _ = wv.eval_with_callback(MEDIA_PLAYING_CHECK_JS, move |result| {
+                let tabs = app_cb.state::<TabManager>();
+
+                if result.trim() == "true" {
+                    // Playing media counts as activity; reset the idle clock and
+                    // leave the tab alone this cycle.
+                    let mut items = tabs.tabs.lock().unwrap();
+                    if let Some(tab) = items.iter_mut().find(|t| t.id == id_cb) {
+                        tab.last_active = Instant::now();
+                    }
+                    return;
+                }
+
+                // Re-check it's still a valid, non-active suspension candidate --
+                // the user may have switched to it while the eval was in flight.
+                let still_eligible = {
+                    let active_id = tabs.active_id.lock().unwrap().clone();
+                    let items = tabs.tabs.lock().unwrap();
+                    items
+                        .iter()
+                        .find(|t| t.id == id_cb)
+                        .map(|t| {
+                            active_id.as_deref() != Some(t.id.as_str())
+                                && t.webview_label.as_deref() == Some(label_cb.as_str())
+                        })
+                        .unwrap_or(false)
+                };
+                if !still_eligible {
+                    return;
+                }
+
+                {
+                    let mut items = tabs.tabs.lock().unwrap();
+                    if let Some(tab) = items.iter_mut().find(|t| t.id == id_cb) {
+                        tab.webview_label = None;
+                    }
+                }
+                if let Some(wv) = app_cb.get_webview(&label_cb) {
                     let _ = wv.close();
                 }
-            }
+                emit_tabs_changed(&app_cb);
+            });
         }
-
-        emit_tabs_changed(&app);
     });
 }
