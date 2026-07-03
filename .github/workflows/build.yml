@@ -1,0 +1,42 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - name: Build Windows installer
+        if: matrix.os == 'windows-latest'
+        run: npx electron-builder --win --publish always -c.publish.provider=github
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build macOS installer
+        if: matrix.os == 'macos-latest'
+        run: npx electron-builder --mac --publish always -c.publish.provider=github
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Build Linux installer
+        if: matrix.os == 'ubuntu-latest'
+        run: npx electron-builder --linux --publish always -c.publish.provider=github
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

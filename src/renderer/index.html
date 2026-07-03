@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>PC Health Check</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toolbar">
+    <button id="scanBtn">Run Scan</button>
+    <button id="techBtn" disabled>View Technical Details</button>
+    <button id="saveBtn" disabled>Save Report</button>
+    <span id="statusLabel">Click "Run Scan" to check your PC for slowdown causes.</span>
+  </div>
+
+  <div id="results"></div>
+
+  <div id="techModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Technical Details</span>
+        <button id="techCloseBtn">&times;</button>
+      </div>
+      <pre id="techText"></pre>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
