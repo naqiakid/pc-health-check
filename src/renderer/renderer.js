@@ -9,12 +9,11 @@ const techCloseBtn = document.getElementById('techCloseBtn');
 
 function renderFinding(finding) {
   const card = document.createElement('div');
-  card.className = 'card';
-
-  const isGood = finding.fixKind === 'none';
+  const severity = finding.severity || 'warning';
+  card.className = 'card ' + severity;
 
   const title = document.createElement('div');
-  title.className = 'card-title ' + (isGood ? 'good' : 'warning');
+  title.className = 'card-title ' + severity;
   title.textContent = finding.title;
   card.appendChild(title);
 
@@ -55,7 +54,8 @@ scanBtn.addEventListener('click', async () => {
       results.appendChild(
         renderFinding({
           title: 'Your PC looks healthy!',
-          detail: "We didn't find any obvious problems with your memory, processor, disk space, or startup programs.",
+          detail: "We didn't find any obvious problems with your memory, processor, disk space, startup programs, drivers, disk health, or crash history.",
+          severity: 'good',
           fixKind: 'none',
         })
       );

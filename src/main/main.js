@@ -114,5 +114,31 @@ ipcMain.handle('fix', async (event, finding) => {
     return result;
   }
 
+  if (finding.fixKind === 'openCrashHistory') {
+    const result = fixes.openCrashHistory();
+    await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Crash History',
+      message:
+        os.platform() === 'win32'
+          ? "Reliability Monitor is opening. It shows a timeline of crashes and errors - click any red X for details."
+          : os.platform() === 'darwin'
+          ? "Console is opening. Look under 'Crash Reports' in the sidebar to see recent crashes."
+          : "Run 'journalctl -k -p err' in a terminal to see the details.",
+    });
+    return result;
+  }
+
+  if (finding.fixKind === 'openDeviceManager') {
+    const result = fixes.openDeviceManager();
+    await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Device Manager',
+      message:
+        "Device Manager is opening. Right-click any device with a yellow warning icon and choose 'Update driver'.",
+    });
+    return result;
+  }
+
   return { ok: false, error: 'Unknown fix kind' };
 });

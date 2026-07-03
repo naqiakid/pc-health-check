@@ -51,4 +51,30 @@ function openStartupManager() {
   }
 }
 
-module.exports = { closeProcess, cleanTemp, openStartupManager };
+function openCrashHistory() {
+  const platform = os.platform();
+  try {
+    if (platform === 'win32') {
+      exec('start perfmon /rel', { windowsHide: false });
+    } else if (platform === 'darwin') {
+      exec('open -a Console');
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+function openDeviceManager() {
+  const platform = os.platform();
+  try {
+    if (platform === 'win32') {
+      exec('start devmgmt.msc', { windowsHide: false });
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+module.exports = { closeProcess, cleanTemp, openStartupManager, openCrashHistory, openDeviceManager };
