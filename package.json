@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "description": "A friendly tool that checks your computer's memory, CPU, disk space, and startup programs for anything slowing it down, and offers one-click fixes.",
   "main": "src/main/main.js",
-  "author": "Naqi Akid",
+  "author": {
+    "name": "Naqi Akid",
+    "email": "naqi.akid@gmail.com"
+  },
   "license": "MIT",
+  "repository": "https://github.com/naqiakid/pc-health-check.git",
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win",
@@ -22,6 +26,9 @@
   "build": {
     "appId": "com.naqiakid.pchealthcheck",
     "productName": "PC Health Check",
+    "publish": {
+      "provider": "github"
+    },
     "directories": {
       "output": "dist",
       "buildResources": "build"

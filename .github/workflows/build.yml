@@ -27,19 +27,19 @@ jobs:
 
       - name: Build Windows installer
         if: matrix.os == 'windows-latest'
-        run: npx electron-builder --win --publish always -c.publish.provider=github
+        run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build macOS installer
         if: matrix.os == 'macos-latest'
-        run: npx electron-builder --mac --publish always -c.publish.provider=github
+        run: npx electron-builder --mac --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - name: Build Linux installer
         if: matrix.os == 'ubuntu-latest'
-        run: npx electron-builder --linux --publish always -c.publish.provider=github
+        run: npx electron-builder --linux --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
