@@ -1,0 +1,18 @@
+{
+  "name": "lite-browser",
+  "version": "0.1.0",
+  "description": "A lightweight browser built on your OS's native web engine instead of a bundled Chromium, with automatic background-tab suspension to keep RAM usage low.",
+  "private": true,
+  "author": {
+    "name": "Naqi Akid",
+    "email": "naqi.akid@gmail.com"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Lite Browser</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="chrome">
+      <div id="header">
+        <div id="tab-strip-row">
+          <div id="tab-strip"></div>
+          <button id="new-tab-btn" title="New tab">+</button>
+        </div>
+
+        <div id="toolbar">
+          <button id="back-btn" class="icon-btn" title="Back">&#8592;</button>
+          <button id="forward-btn" class="icon-btn" title="Forward">&#8594;</button>
+          <button id="reload-btn" class="icon-btn" title="Reload">&#8635;</button>
+          <form id="address-form">
+            <input
+              id="address-bar"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search or enter address"
+            />
+          </form>
+          <button id="star-btn" class="icon-btn" title="Bookmark this page">&#9734;</button>
+          <button id="menu-btn" class="icon-btn" title="Menu">&#8942;</button>
+
+          <div id="menu">
+            <button id="menu-new-tab">New Tab</button>
+            <button id="menu-bookmarks">Bookmarks</button>
+            <button id="menu-history">History</button>
+            <button id="menu-downloads">Downloads</button>
+            <hr />
+            <button id="menu-settings">Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="content">
+        <div id="empty-state">No tabs open</div>
+
+        <div id="panel-bookmarks" class="panel">
+          <div class="panel-header">
+            <h2>Bookmarks</h2>
+            <button class="text-btn panel-close" data-panel="panel-bookmarks">Done</button>
+          </div>
+          <div class="panel-body" id="bookmarks-list"></div>
+        </div>
+
+        <div id="panel-history" class="panel">
+          <div class="panel-header">
+            <h2>History</h2>
+            <div class="actions">
+              <button class="text-btn danger" id="clear-history-btn">Clear all</button>
+              <button class="text-btn panel-close" data-panel="panel-history">Done</button>
+            </div>
+          </div>
+          <div class="panel-body" id="history-list"></div>
+        </div>
+
+        <div id="panel-downloads" class="panel">
+          <div class="panel-header">
+            <h2>Downloads</h2>
+            <div class="actions">
+              <button class="text-btn danger" id="clear-downloads-btn">Clear list</button>
+              <button class="text-btn panel-close" data-panel="panel-downloads">Done</button>
+            </div>
+          </div>
+          <div class="panel-body" id="downloads-list"></div>
+        </div>
+
+        <div id="panel-settings" class="panel">
+          <div class="panel-header">
+            <h2>Settings</h2>
+            <button class="text-btn panel-close" data-panel="panel-settings">Done</button>
+          </div>
+          <div class="panel-body" id="settings-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
